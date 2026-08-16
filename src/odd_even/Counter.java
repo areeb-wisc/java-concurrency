@@ -1,4 +1,4 @@
-package mypackage;
+package odd_even;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;

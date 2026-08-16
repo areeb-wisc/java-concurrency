@@ -1,28 +1,28 @@
-package mypackage;
+package odd_even;
 
 import utils.TickTock;
 
-public class Odd implements Runnable {
+public class Even implements Runnable {
     private final int times;
     private final Counter counter;
-    public Odd(Counter counter, int times) {
-        this.times = times;
+    public Even(Counter counter, int times) {
         this.counter = counter;
+        this.times = times;
     }
     @Override
     public void run() {
-        try (TickTock _ = new TickTock("Odd")) {
+        try (TickTock _ = new TickTock("Even")) {
             for (int i = 0; i < times; i++) {
                 counter.doLock();
-                while (counter.getNum().get() % 2 == 0) {
+                while (counter.getNum().get() % 2 == 1) {
                     try {
-                        counter.getIsOdd().await();
+                        counter.getIsEven().await();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
                 }
-                System.out.println("Odd - " + counter.getNum().getAndIncrement());
-                counter.getIsEven().signal();
+                System.out.println("Even - " + counter.getNum().getAndIncrement());
+                counter.getIsOdd().signal();
                 counter.doUnlock();
             }
         }

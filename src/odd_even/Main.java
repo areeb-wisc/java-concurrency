@@ -1,4 +1,4 @@
-package mypackage;
+package odd_even;
 
 class Test {
     static void main() {
