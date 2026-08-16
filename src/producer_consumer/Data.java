@@ -5,6 +5,7 @@ import java.util.Queue;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.logging.Logger;
 
 public class Data {
     private final int capacity;
@@ -18,6 +19,7 @@ public class Data {
     private int maxSizeReached;
     private int producersBlocked = 0;
     private int consumersBlocked = 0;
+    private static final Logger logger = Logger.getLogger(Data.class.getName());
     public Data(int capacity) {
         this.capacity = capacity;
         queue = new ArrayDeque<>(capacity);
@@ -27,12 +29,14 @@ public class Data {
         lock.lock();
         inUse = true;
         lock.unlock();
+        logger.fine("Data started");
     }
     public void finish() {
         lock.lock();
         inUse = false;
         consumerWaitlist.signalAll();
         lock.unlock();
+        logger.fine("Data finished");
     }
     public boolean isInUse() {
         return inUse;
