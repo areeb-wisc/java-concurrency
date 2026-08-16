@@ -9,6 +9,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class Data {
     private final int capacity;
     private final Queue<Integer> queue;
+    private boolean inUse = false;
     private final Lock lock = new ReentrantLock();
     private final Condition producerWaitlist = lock.newCondition();
     private final Condition consumerWaitlist = lock.newCondition();
@@ -21,6 +22,20 @@ public class Data {
         this.capacity = capacity;
         queue = new ArrayDeque<>(capacity);
         maxSizeReached = 0;
+    }
+    public void start() {
+        lock.lock();
+        inUse = true;
+        lock.unlock();
+    }
+    public void finish() {
+        lock.lock();
+        inUse = false;
+        consumerWaitlist.signalAll();
+        lock.unlock();
+    }
+    public boolean isInUse() {
+        return inUse;
     }
     public boolean isEmpty() {
         return queue.isEmpty();
@@ -47,25 +62,9 @@ public class Data {
         totalPushed++;
         maxSizeReached = Math.max(maxSizeReached, queue.size());
     }
-    public int getMaxSizeReached() {
-        return maxSizeReached;
-    }
-
-    public int getProducersBlocked() {
-        return producersBlocked;
-    }
-    public int getConsumersBlocked() {
-        return consumersBlocked;
-    }
     public int pop() {
         totalPopped++;
         return queue.poll();
-    }
-    public int getTotalPushed() {
-        return totalPushed;
-    }
-    public int getTotalPopped() {
-        return totalPopped;
     }
     public void doLock() {
         lock.lock();

@@ -10,8 +10,11 @@ public class Consumer implements Runnable {
         while (!Thread.currentThread().isInterrupted()) {
             data.doLock();
             try {
-                while (data.isEmpty()) {
+                while (data.isEmpty() && data.isInUse()) {
                     data.addToConsumerWaitlist();
+                }
+                if (data.isEmpty()) {
+                    return;
                 }
                 data.pop();
 //                System.out.println(Thread.currentThread().getName() + " consumed " + data.pop());
