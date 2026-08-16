@@ -13,17 +13,18 @@ public class Even implements Runnable {
     public void run() {
         try (TickTock _ = new TickTock("Even")) {
             for (int i = 0; i < times; i++) {
-                counter.doLock();
-                while (counter.getNum().get() % 2 == 1) {
-                    try {
-                        counter.getIsEven().await();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
+                counter.acquire();
+                try {
+                    while (counter.isOdd()) {
+                        counter.addToEvenWaitlist();
                     }
+                    System.out.println("Even - " + counter.getAndIncrement());
+                    counter.signalOddWaitlist();
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+                } finally {
+                    counter.release();
                 }
-                System.out.println("Even - " + counter.getNum().getAndIncrement());
-                counter.getIsOdd().signal();
-                counter.doUnlock();
             }
         }
     }

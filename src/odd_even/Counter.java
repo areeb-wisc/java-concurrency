@@ -1,33 +1,39 @@
 package odd_even;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class Counter {
-    private final AtomicInteger num;
+    private int num;
     private final Lock lock = new ReentrantLock();
-    private final Condition isOdd = lock.newCondition();
-    private final Condition isEven = lock.newCondition();
+    private final Condition oddWaitlist = lock.newCondition();
+    private final Condition evenWaitlist = lock.newCondition();
     public Counter(Integer num) {
-        this.num = new AtomicInteger(num);
+        this.num = num;
     }
-    public Condition getIsOdd() {
-        return isOdd;
+    public void addToOddWaitlist() throws InterruptedException {
+        oddWaitlist.await();
     }
-
-    public Condition getIsEven() {
-        return isEven;
+    public void addToEvenWaitlist() throws InterruptedException {
+        evenWaitlist.await();
     }
-
-    public AtomicInteger getNum() {
-        return num;
+    public void signalOddWaitlist() {
+        oddWaitlist.signal();
     }
-    public void doLock() {
+    public void signalEvenWaitlist() {
+        evenWaitlist.signal();
+    }
+    public boolean isOdd() {
+        return num % 2 == 1;
+    }
+    public int getAndIncrement() {
+        return num++;
+    }
+    public void acquire() {
         lock.lock();
     }
-    public void doUnlock() {
+    public void release() {
         lock.unlock();
     }
 }

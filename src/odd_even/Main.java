@@ -1,6 +1,6 @@
 package odd_even;
 
-class Test {
+class Main {
     static void main() {
         int times = 100;
         Counter counter = new Counter(1);

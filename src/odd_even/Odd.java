@@ -13,17 +13,18 @@ public class Odd implements Runnable {
     public void run() {
         try (TickTock _ = new TickTock("Odd")) {
             for (int i = 0; i < times; i++) {
-                counter.doLock();
-                while (counter.getNum().get() % 2 == 0) {
-                    try {
-                        counter.getIsOdd().await();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
+                counter.acquire();
+                try {
+                    while (!counter.isOdd()) {
+                        counter.addToOddWaitlist();
                     }
+                    System.out.println("Odd - " + counter.getAndIncrement());
+                    counter.signalEvenWaitlist();
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+                } finally {
+                    counter.release();
                 }
-                System.out.println("Odd - " + counter.getNum().getAndIncrement());
-                counter.getIsEven().signal();
-                counter.doUnlock();
             }
         }
     }

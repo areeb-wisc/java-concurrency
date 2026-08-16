@@ -70,10 +70,10 @@ public class Data {
         totalPopped++;
         return queue.poll();
     }
-    public void doLock() {
+    public void acquire() {
         lock.lock();
     }
-    public void doUnlock() {
+    public void release() {
         lock.unlock();
     }
     public void printMetrics() {

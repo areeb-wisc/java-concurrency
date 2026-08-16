@@ -12,7 +12,7 @@ public class Consumer implements Runnable {
     @Override
     public void run() {
         while (!Thread.currentThread().isInterrupted()) {
-            data.doLock();
+            data.acquire();
             logger.finest(threadName + " acquired lock");
             try {
                 while (data.isEmpty() && data.isInUse()) {
@@ -35,7 +35,7 @@ public class Consumer implements Runnable {
                 logger.fine(threadName + e.getMessage());
             } finally {
                 logger.finest(threadName + " released lock");
-                data.doUnlock();
+                data.release();
             }
         }
     }

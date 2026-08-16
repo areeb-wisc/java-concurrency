@@ -12,7 +12,7 @@ public class Main {
         for (var h : root.getHandlers()) {
             h.setLevel(level);
         }
-        Logger.getLogger("producer_consumer").setLevel(level);
+        Logger.getLogger(Main.class.getPackageName()).setLevel(level);
     }
     static void main() throws InterruptedException {
         setLogLevel(Level.INFO);
