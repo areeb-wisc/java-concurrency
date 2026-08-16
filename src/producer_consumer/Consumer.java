@@ -11,10 +11,11 @@ public class Consumer implements Runnable {
             data.doLock();
             try {
                 while (data.isEmpty()) {
-                    data.getConsumerWaitlist().await();
+                    data.addToConsumerWaitlist();
                 }
-                System.out.println(Thread.currentThread().getName() + " consumed " + data.pop());
-                data.getProducerWaitlist().signal();
+                data.pop();
+//                System.out.println(Thread.currentThread().getName() + " consumed " + data.pop());
+                data.signalProducerWaitlist();
             } catch (InterruptedException e) {
                 return;
             } catch (Exception e) {

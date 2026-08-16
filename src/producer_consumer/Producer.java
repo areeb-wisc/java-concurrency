@@ -14,12 +14,12 @@ public class Producer implements Runnable {
             data.doLock();
             try {
                 while (data.isFull()) {
-                    data.getProducerWaitlist().await();
+                    data.addToProducerWaitlist();
                 }
-                int val = generator.nextInt(100);
-                data.push(val);
-                System.out.println(Thread.currentThread().getName() + " produced " + val);
-                data.getConsumerWaitlist().signal();
+//                int val = generator.nextInt(100);
+                data.push(1);
+//                System.out.println(Thread.currentThread().getName() + " produced " + val);
+                data.signalConsumerWaitlist();
             } catch (InterruptedException e) {
                 return;
             } catch (Exception e) {

@@ -5,7 +5,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 public class Main {
     static void main() throws InterruptedException {
-        int runtime_sec = 1, capacity = 5, producers = 5, consumers = 1;
+        int runtime_sec = 1, capacity = 1000, producers = 5, consumers = 1;
         Data data = new Data(capacity);
         try (ScheduledExecutorService producerService = new ScheduledThreadPoolExecutor(producers);
              ScheduledExecutorService consumerService = new ScheduledThreadPoolExecutor(consumers)) {
@@ -23,6 +23,6 @@ public class Main {
         System.out.println("Producers: " + producers);
         System.out.println("Consumers: " + consumers);
         System.out.println("Runtime: " + runtime_sec + " sec");
-        System.out.println("Max capacity reached: " + data.getMaxSizeReached());
+        data.printMetrics();
     }
 }
