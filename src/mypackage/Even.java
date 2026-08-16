@@ -14,10 +14,17 @@ public class Even implements Runnable {
     public void run() {
         long startTime = System.nanoTime();
         for (int i = 0; i < times; i++) {
-            while (counter.getOdd()) {
-                Thread.onSpinWait();
+            counter.doLock();
+            while (counter.getNum().get() % 2 == 1) {
+                try {
+                    counter.getIsEven().await();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
             }
-            System.out.println("Even - " + counter.doCount());
+            System.out.println("Even - " + counter.getNum().getAndIncrement());
+            counter.getIsOdd().signal();
+            counter.doUnlock();
         }
         long endTime = System.nanoTime();
         long elapsedNanos = endTime - startTime;

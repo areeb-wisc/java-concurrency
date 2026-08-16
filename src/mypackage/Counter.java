@@ -1,26 +1,33 @@
 package mypackage;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class Counter {
-    private final AtomicBoolean isOdd;
     private final AtomicInteger num;
     private final Lock lock = new ReentrantLock();
-    public Counter(Boolean isOdd, Integer num) {
-        this.isOdd = new AtomicBoolean(isOdd);
+    private final Condition isOdd = lock.newCondition();
+    private final Condition isEven = lock.newCondition();
+    public Counter(Integer num) {
         this.num = new AtomicInteger(num);
     }
-    public int doCount() {
-        lock.lock();
-        int ret = num.incrementAndGet();
-        isOdd.set(!isOdd.get());
-        lock.unlock();
-        return ret;
+    public Condition getIsOdd() {
+        return isOdd;
     }
-    public Boolean getOdd() {
-        return isOdd.get();
+
+    public Condition getIsEven() {
+        return isEven;
+    }
+
+    public AtomicInteger getNum() {
+        return num;
+    }
+    public void doLock() {
+        lock.lock();
+    }
+    public void doUnlock() {
+        lock.unlock();
     }
 }

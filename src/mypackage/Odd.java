@@ -13,10 +13,17 @@ public class Odd implements Runnable {
     public void run() {
         long startTime = System.nanoTime();
         for (int i = 0; i < times; i++) {
-            while (!counter.getOdd()) {
-                Thread.onSpinWait();
+            counter.doLock();
+            while (counter.getNum().get() % 2 == 0) {
+                try {
+                    counter.getIsOdd().await();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
             }
-            System.out.println("Odd - " + counter.doCount());
+            System.out.println("Odd - " + counter.getNum().getAndIncrement());
+            counter.getIsEven().signal();
+            counter.doUnlock();
         }
         long endTime = System.nanoTime();
         long elapsedNanos = endTime - startTime;
