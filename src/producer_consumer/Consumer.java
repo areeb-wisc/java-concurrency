@@ -5,12 +5,12 @@ import java.util.logging.Logger;
 public class Consumer implements Runnable {
     private static final Logger logger = Logger.getLogger(Consumer.class.getName());
     private final Data data;
-    private static final String threadName = Thread.currentThread().getName();
     public Consumer(Data data) {
         this.data = data;
     }
     @Override
     public void run() {
+        String threadName = Thread.currentThread().getName();
         while (!Thread.currentThread().isInterrupted()) {
             data.acquire();
             logger.finest(threadName + " acquired lock");

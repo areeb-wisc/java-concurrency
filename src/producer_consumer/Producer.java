@@ -7,12 +7,12 @@ public class Producer implements Runnable {
     private static final Logger logger = Logger.getLogger(Producer.class.getName());
     private final Random generator = new Random();
     private final Data data;
-    private static final String threadName = Thread.currentThread().getName();
     public Producer(Data data) {
         this.data = data;
     }
     @Override
     public void run() {
+        String threadName = Thread.currentThread().getName();
         while (!Thread.currentThread().isInterrupted()) {
             data.acquire();
             logger.finest(threadName + " acquired lock");
